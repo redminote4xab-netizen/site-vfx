@@ -622,7 +622,7 @@
                 <div class="envelope" id="envelope">
                     <div class="env-back"></div>
                     <div class="paper" id="paper">
-                        <p class="paper-head">Para Geovana ♥</p>
+                        <p class="paper-head">Para Geovana <span style="color:#e50914">♥&#xFE0E;</span></p>
                         <p id="letter-text"></p>
                     </div>
                     <div class="env-front"></div>
@@ -944,7 +944,7 @@ Eu te amo muito, minha princesa ♥`;
         function typeLetter() {
             let i = 0;
             (function type() {
-                out.textContent = LETTER.slice(0, ++i);
+                out.innerHTML = LETTER.slice(0, ++i).replace(/♥/g, '<span style="color:#e50914">♥\uFE0E</span>');
                 if (i < LETTER.length) {
                     const ch = LETTER[i - 1];
                     setTimeout(type, ch === '\n' ? 280 : (ch === '.' || ch === ',') ? 140 : 24);
