@@ -5,7 +5,7 @@ service firebase.storage {
       allow create: if request.auth != null && request.auth.uid == uid
         && request.resource.size <= 20 * 1024 * 1024;
       allow read: if request.auth != null && (request.auth.uid == uid ||
-        (request.auth.token.email_verified && request.auth.token.email == 'SEU_EMAIL@gmail.com'));
+        (request.auth.token.email_verified && request.auth.token.email == 'arlisson.batista.ab@gmail.com'));
     }
   }
 }

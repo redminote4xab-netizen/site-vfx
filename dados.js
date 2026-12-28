@@ -1,28 +1,93 @@
-// Camada de dados do cliente. A administração é feita só pelo programa.
+// Camada de dados: Firebase de verdade, ou demonstração salva só neste navegador
 const Dados = (() => {
-  firebase.initializeApp(FIREBASE_CONFIG);
-  const auth = firebase.auth(), db = firebase.firestore(), cofre = firebase.storage();
+  if (FIREBASE_CONFIG) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const auth = firebase.auth(), db = firebase.firestore(), cofre = firebase.storage();
+    return {
+      demo: false,
+      entrar: () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r => r.user),
+      sair: () => auth.signOut(),
+      usuario: () => auth.currentUser,
+      admin: u => u.email === ADMIN_EMAIL,
+      aoMudarUsuario: cb => auth.onAuthStateChanged(u => {
+        if (u) db.doc('clientes_site/' + u.uid).set({ nome: u.displayName, email: u.email, ultimo: Date.now() }).catch(console.error);
+        cb(u);
+      }),
+      async criar(p, arquivos = []) {
+        const doc = db.collection('pedidos').doc(), enviados = [];
+        for (const [i, a] of arquivos.entries()) {
+          const caminho = `pedidos/${p.uid}/${doc.id}/${i}-${a.name}`;
+          await cofre.ref(caminho).put(a, { contentDisposition: 'attachment' });
+          enviados.push({ nome: a.name, caminho });
+        }
+        await doc.set({ ...p, arquivos: enviados });
+      },
+      link: a => cofre.ref(a.caminho).getDownloadURL(),
+      mensagens: (id, cb, erro) => db.collection(`pedidos/${id}/mensagens`).orderBy('em').onSnapshot(s => cb(s.docs.map(d => d.data())), erro),
+      enviar(id, texto, de) {
+        const p = db.doc('pedidos/' + id), lote = db.batch();
+        lote.set(p.collection('mensagens').doc(), { texto, de, em: Date.now() });
+        lote.update(p, { [de === 'dono' ? 'novaDoDono' : 'novaDoCliente']: true });
+        return lote.commit();
+      },
+      lida: (id, campo) => db.doc('pedidos/' + id).update({ [campo]: false }),
+      mudar: (id, status) => db.doc('pedidos/' + id).update({ status }),
+      ouvir(u, cb, erro) {
+        const col = db.collection('pedidos');
+        const q = this.admin(u) ? col : col.where('uid', '==', u.uid);
+        return q.onSnapshot(s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), erro);
+      },
+      ouvirUsuarios: (cb, erro) => db.collection('clientes_site').onSnapshot(s => cb(s.docs.map(d => d.data())), erro)
+    };
+  }
+  const ler = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
+  const gravar = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  let avisar = () => {}, redesenhar = () => {};
+  // arquivos da demonstração ficam no IndexedDB do navegador
+  const arquivo = (modo, acao) => new Promise((ok, falha) => {
+    const abrir = indexedDB.open('dv', 1);
+    abrir.onupgradeneeded = () => abrir.result.createObjectStore('a');
+    abrir.onerror = () => falha(abrir.error);
+    abrir.onsuccess = () => {
+      const t = abrir.result.transaction('a', modo), r = acao(t.objectStore('a'));
+      t.oncomplete = () => ok(r.result);
+      t.onerror = t.onabort = () => falha(t.error);
+    };
+  });
   return {
-    entrar: () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r => r.user),
-    sair: () => auth.signOut(),
-    usuario: () => auth.currentUser,
-    // ATENÇÃO: a coleção "usuarios" é das licenças do programa. O site usa "clientes_site".
-    aoMudarUsuario: cb => auth.onAuthStateChanged(u => {
-      if (u) db.doc('clientes_site/' + u.uid).set({ nome: u.displayName, email: u.email, ultimo: Date.now() }).catch(console.error);
-      cb(u);
-    }),
+    demo: true,
+    usuario: () => ler('dv_user', null),
+    async entrar(comoAdmin) {
+      const u = comoAdmin ? { uid: 'admin', displayName: 'Você (dono)', email: ADMIN_EMAIL }
+                          : { uid: 'cliente', displayName: 'Cliente teste', email: 'cliente@gmail.com' };
+      gravar('dv_user', u); avisar(u); return u;
+    },
+    async sair() { localStorage.removeItem('dv_user'); avisar(null); },
+    admin: u => u.uid === 'admin',
+    aoMudarUsuario(cb) { avisar = cb; cb(this.usuario()); },
     async criar(p, arquivos = []) {
-      const doc = db.collection('pedidos').doc(), enviados = [];
+      const id = String(Date.now()), enviados = [];
       for (const [i, a] of arquivos.entries()) {
-        const caminho = `pedidos/${p.uid}/${doc.id}/${i}-${a.name}`;
-        await cofre.ref(caminho).put(a, { contentDisposition: 'attachment' });
+        const caminho = `${id}/${i}`;
+        await arquivo('readwrite', s => s.put(a, caminho));
         enviados.push({ nome: a.name, caminho });
       }
-      await doc.set({ ...p, arquivos: enviados });
+      gravar('dv_pedidos', [...ler('dv_pedidos', []), { ...p, id, arquivos: enviados }]);
     },
-    link: a => cofre.ref(a.caminho).getDownloadURL(),
-    // cada cliente só enxerga os próprios pedidos
-    ouvir: (u, cb, erro) => db.collection('pedidos').where('uid', '==', u.uid)
-      .onSnapshot(s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), erro)
+    link: async a => URL.createObjectURL(await arquivo('readonly', s => s.get(a.caminho))),
+    mensagens(id, cb) {
+      const ver = () => cb(ler('dv_msg_' + id, []));
+      addEventListener('storage', ver); addEventListener('dv_msg', ver); ver();
+      return () => { removeEventListener('storage', ver); removeEventListener('dv_msg', ver); };
+    },
+    async enviar(id, texto, de) { gravar('dv_msg_' + id, [...ler('dv_msg_' + id, []), { texto, de, em: Date.now() }]); dispatchEvent(new Event('dv_msg')); },
+    async lida() {},
+    async mudar(id, status) { gravar('dv_pedidos', ler('dv_pedidos', []).map(p => p.id === id ? { ...p, status } : p)); redesenhar(); },
+    ouvir(u, cb) {
+      redesenhar = () => cb(ler('dv_pedidos', []).filter(p => this.admin(u) || p.uid === u.uid));
+      addEventListener('storage', redesenhar); redesenhar();
+      return () => { removeEventListener('storage', redesenhar); redesenhar = () => {}; };
+    },
+    ouvirUsuarios(cb) { cb([{ nome: 'Cliente teste', email: 'cliente@gmail.com', ultimo: Date.now() }]); return () => {}; }
   };
 })();

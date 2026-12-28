@@ -1,25 +1,74 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Troque pelo SEU e-mail (o mesmo do config.js)
+    // Licenças
+    match /usuarios/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deviceIds'])
+        && isValidDeviceIdsChange(resource.data, request.resource.data);
+      allow create, delete: if false;
+    }
+    function isValidDeviceIdsChange(oldData, newData) {
+      let oldMap = ('deviceIds' in oldData) ? oldData.deviceIds : {};
+      let newMap = ('deviceIds' in newData) ? newData.deviceIds : oldMap;
+      return newMap is map
+        && newMap.keys().hasOnly(['android', 'windows'])
+        && slotIsImmutableOrClaimed(oldMap, newMap, 'android')
+        && slotIsImmutableOrClaimed(oldMap, newMap, 'windows');
+    }
+    function slotIsImmutableOrClaimed(oldMap, newMap, slot) {
+      let oldVal = (slot in oldMap) ? oldMap[slot] : '';
+      let newVal = (slot in newMap) ? newMap[slot] : '';
+      return (oldVal != '' && newVal == oldVal)
+        || (oldVal == '' && (newVal == '' || newVal is string));
+    }
+    // Sincronização de projetos
+    match /usuarios/{userId}/projetos_sync/{projectKey} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    // Configurações públicas
+    match /configuracoes/atualizacao {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /configuracoes/app_info {
+      allow read: if true;
+      allow write: if false;
+    }
+    // Site e ADM
     function dono() {
       return request.auth != null && request.auth.token.email_verified
-        && request.auth.token.email == 'SEU_EMAIL@gmail.com';
+        && request.auth.token.email == 'arlisson.batista.ab@gmail.com';
     }
-    match /pedidos/{id} {
-      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+    match /pedidos/{pedidoId} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
         && request.resource.data.status == 'na_fila';
       allow read: if dono() || (request.auth != null && resource.data.uid == request.auth.uid);
-      allow update, delete: if dono();
+      allow delete: if dono();
+      allow update: if dono() || (request.auth != null && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['novaDoCliente', 'novaDoDono']));
+
+      match /mensagens/{mensagemId} {
+        function doCliente() {
+          return request.auth != null
+            && get(/databases/$(database)/documents/pedidos/$(pedidoId)).data.uid == request.auth.uid;
+        }
+        allow read: if dono() || doCliente();
+        allow create: if request.resource.data.texto is string
+          && request.resource.data.texto.size() > 0 && request.resource.data.texto.size() <= 2000
+          && ((dono() && request.resource.data.de == 'dono')
+            || (doCliente() && request.resource.data.de == 'cliente'));
+      }
     }
-    match /usuarios/{uid} {
+    match /clientes_site/{userId} {
       allow read: if dono();
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == userId;
     }
-    // Usado pelo programa para saber se há atualização
-    match /configuracoes/{doc} {
-      allow read: if true;
-      allow write: if dono();
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

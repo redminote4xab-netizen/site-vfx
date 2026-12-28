@@ -48,7 +48,7 @@ if (typeof document !== 'undefined') {
   const saida = modal.querySelector('output'), enviar = modal.querySelector('.enviar');
   const num = n => Math.round(n).toLocaleString('pt-BR');
   const salvar = modal.querySelector('.salvar');
-  let resumo = '', dados = {};   // dados = números separados para o ADM do programa
+  let resumo = '';
 
   // junta os três campos e identifica cada arquivo pelo tipo
   const anexos = () => [['rascunho', 'Rascunho'], ['digital', 'Arquivo digital'], ['fotos', 'Foto']].flatMap(([campo, tipo]) =>
@@ -85,9 +85,7 @@ if (typeof document !== 'undefined') {
     const itens = [`Loteamento (${num(r.total)} lotes): ${reais(r.valor)}`];
     if (f.planta.checked && qtd) itens.push(`Plantas (${num(qtd)}): ${reais(qtd * PRECO_PLANTA)}`);
     if (f.memorial.checked && qtd) itens.push(`Memoriais (${num(qtd)}): ${reais(qtd * PRECO_MEMORIAL)}`);
-    const total = r.valor + qtd * ((f.planta.checked ? PRECO_PLANTA : 0) + (f.memorial.checked ? PRECO_MEMORIAL : 0));
-    const valor = reais(total);
-    dados = { cidade: f.cidade.value.trim(), area: Math.round(area), lotes: r.total, valor: total };
+    const valor = reais(r.valor + qtd * ((f.planta.checked ? PRECO_PLANTA : 0) + (f.memorial.checked ? PRECO_MEMORIAL : 0)));
     const ruas = r.aoFundo + r.aoLado;
     saida.innerHTML = (pedido > r.cabem ? `${num(pedido)} lotes não cabem. Valor para o máximo possível:` : 'Seu orçamento estimado:') + `<b>${valor}</b>${itens.join('<br>')}<br>` +
       (aviso ? `<strong>Informe lotes de 1 a ${num(r.total)} para somar plantas e memoriais.</strong><br>` : '') +
@@ -119,8 +117,8 @@ if (typeof document !== 'undefined') {
     salvar.disabled = true;
     salvar.textContent = 'Enviando...';
     try {
-      const u = Dados.usuario() || await Dados.entrar();
-      await Dados.criar({ uid: u.uid, email: u.email, nome: form.elements.nome.value.trim(), resumo, dados, status: 'na_fila', criado: Date.now() }, arquivos);
+      const u = Dados.usuario() || await Dados.entrar(false);
+      await Dados.criar({ uid: u.uid, email: u.email, nome: form.elements.nome.value.trim(), resumo, status: 'na_fila', criado: Date.now() }, arquivos);
       location.href = 'painel.html';
     } catch (e) { salvar.disabled = false; salvar.textContent = 'Salvar e acompanhar meu pedido'; alert('Não foi possível salvar: ' + e.message); }
   };
