@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta VFX</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><img src="img/logo.png" alt="Delta VFX"><nav><a href="painel.html">Meus pedidos</a> <a href="#contato">Pedir orçamento</a></nav></header>
+
+<section class="intro">
+  <div class="pin">
+    <div class="masked">
+      <!-- Vídeo de fundo do topo. Arquivo: img/video_loteamento.mp4 -->
+      <video src="img/video_loteamento.mp4" poster="img/humanizada.jpg" muted loop autoplay playsinline preload="auto" aria-label="Vídeo do loteamento"></video>
+    </div>
+    <div class="full"><h1>O terreno<br>vira cidade</h1></div>
+    <p class="after">Faço topografia, projetos de loteamento e plantas humanizadas.</p>
+  </div>
+</section>
+
+<section class="story">
+  <div class="pin">
+    <i class="scan"></i>
+    <article style="--img:url(img/topografia.jpg)"><h2>Topografia</h2><p>Curvas de nível e limites do terreno, o ponto de partida do seu projeto.</p></article>
+    <article style="--img:url(img/loteamento.jpg)"><h2>Loteamento</h2><p>Quadras, ruas e lotes organizados sobre o terreno real.</p></article>
+    <article style="--img:url(img/humanizada.jpg)"><h2>Humanizada</h2><p>Casas, árvores, sombras e piscinas para o cliente enxergar o futuro.</p></article>
+  </div>
+</section>
+
+<section class="compare">
+  <h2>Antes e depois</h2>
+  <div class="frame">
+    <img src="img/humanizada.jpg" alt="Planta humanizada">
+    <img class="top" src="img/loteamento.jpg" alt="Loteamento técnico">
+    <i></i>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar loteamento e planta humanizada">
+  </div>
+</section>
+
+<footer id="contato">
+  <h2>Delta VFX</h2>
+  <p>Me conte sobre o seu terreno e eu preparo o projeto.</p>
+  <a href="#contato" class="pedir">Pedir orçamento</a>
+</footer>
+<dialog id="orcamento" aria-labelledby="t-orc">
+  <button type="button" class="fechar">Fechar</button>
+  <h2 id="t-orc">Orçamento</h2>
+  <form novalidate>
+    <div class="campos">
+    <label>Seu nome<input name="nome" required autocomplete="name"></label>
+    <label>Cidade<input name="cidade"></label>
+    <label>Tamanho da área<input name="area" type="number" min="1" step="any"></label>
+    <label>Unidade<select name="unidade"><option value="1">m²</option><option value="10000">hectares</option></select></label>
+    <label>Frente do terreno em m (opcional)<input name="frente" type="number" min="1" step="any"></label>
+    <label>Fundo do terreno em m (opcional)<input name="fundo" type="number" min="1" step="any"></label>
+    <label>Tamanho de cada lote (m²)<input name="lote" type="number" min="1" step="any" value="300" required></label>
+    <label>Largura da rua (m)<input name="largura" type="number" min="1" step="any" value="10" required></label>
+    <label class="largo">Como as ruas passam pelo terreno<select name="tipo">
+      <option value="auto">Não sei, calcule para mim</option>
+      <option value="fundo">1 rua no meio, da frente ao fundo</option>
+      <option value="lado">1 rua no meio, de um lado ao outro</option>
+      <option value="duas">2 ruas paralelas, da frente ao fundo</option>
+      <option value="cruz">2 ruas em cruz</option>
+      <option value="nenhuma">Sem rua interna</option></select></label>
+    <label class="largo">Áreas verdes e públicas (%), se a prefeitura exigir<input name="reserva" type="number" min="0" max="99" step="any" value="0" required></label>
+    <label>Quantos lotes você quer<input name="lotes" type="number" min="1"></label>
+    <label class="check"><input name="naoSeiLotes" type="checkbox" checked>Não sei, calcule para mim</label>
+    <label class="check"><input name="planta" type="checkbox">Planta dos lotes (R$ 25 por lote)</label>
+    <label class="check"><input name="memorial" type="checkbox">Memorial dos lotes (R$ 25 por lote)</label>
+    <label>Para quais lotes<select name="escopo"><option value="todos">Todos os lotes</option><option value="alguns">Só lotes específicos</option></select></label>
+    <label>Números dos lotes<input name="quais" placeholder="Ex.: 1, 4, 7-10"></label>
+    <label>Relevo do terreno<select name="relevo"><option>Não sei</option><option>Plano</option><option>Pouco inclinado</option><option>Muito inclinado</option></select></label>
+    <label>Já tem topografia?<select name="topo"><option>Não</option><option>Sim</option><option>Não sei</option></select></label>
+    <fieldset class="envios">
+      <legend>Envie o que você tiver (opcional)</legend>
+      <label><strong>Rascunho</strong><small>Foto de um desenho feito no papel mostrando como você quer o loteamento: ruas, lotes e áreas.</small><input name="rascunho" type="file" multiple accept="image/*,.pdf"></label>
+      <label><strong>Arquivo digital do terreno</strong><small>O arquivo DWG ou TXT que você já tem do terreno. Também aceita DXF, CSV, KML, KMZ, PDF ou ZIP.</small><input name="digital" type="file" multiple accept=".dwg,.dxf,.txt,.csv,.kml,.kmz,.pdf,.zip"></label>
+      <label><strong>Fotos do terreno</strong><small>Fotos que você tirou no local, mostrando como o terreno é hoje.</small><input name="fotos" type="file" multiple accept="image/*"></label>
+      <small>Até 10 arquivos no total, de 20 MB cada. Eles são enviados ao tocar em "Salvar e acompanhar meu pedido".</small>
+    </fieldset>
+    </div>
+    <aside class="resultado">
+      <output aria-live="polite"></output>
+      <div class="rodape">
+        <button class="enviar">Enviar pelo WhatsApp</button>
+        <button type="button" class="salvar">Salvar e acompanhar meu pedido</button>
+        <p>Estimativa. O número final depende do formato do terreno, do relevo e das regras da prefeitura.</p>
+      </div>
+    </aside>
+  </form>
+</dialog>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="dados.js"></script>
+<script src="orcamento.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

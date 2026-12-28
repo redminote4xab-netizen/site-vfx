@@ -1,0 +1,15 @@
+*{box-sizing:border-box;margin:0}
+body{background:#03130b;color:#f2fff7;font:400 1rem/1.5 Archivo,Arial,sans-serif;padding:16px}
+header{display:flex;gap:16px;align-items:center;margin-bottom:20px}
+header img{width:100px;display:block}
+#quem{margin-left:auto}
+h1,h2{font:400 1.6rem Anton,Impact,sans-serif;margin-bottom:10px}
+button{font:inherit;border:0;padding:.5rem 1rem;background:#2cf58a;color:#000;cursor:pointer}
+#aviso{background:#5a4300;padding:.6rem 1rem;margin-bottom:16px}
+.entrar{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:15vh;text-align:center}
+.cartao{background:#000;border-left:4px solid #2cf58a;padding:10px;margin-bottom:8px;overflow-wrap:anywhere}
+.cartao pre{font:inherit;font-size:.85rem;white-space:pre-wrap;margin:8px 0}
+.passos{display:flex;gap:4px;margin:10px 0}
+.passos span{flex:1;border-top:6px solid #254a37;font-size:.8rem;padding-top:4px}
+.passos .feito{border-color:#2cf58a}
+.anexo{display:block;color:#2cf58a;margin-bottom:6px}
