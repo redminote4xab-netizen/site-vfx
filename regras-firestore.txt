@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Troque pelo SEU e-mail (o mesmo do config.js)
+    function dono() {
+      return request.auth != null && request.auth.token.email_verified
+        && request.auth.token.email == 'SEU_EMAIL@gmail.com';
+    }
+    match /pedidos/{id} {
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'na_fila';
+      allow read: if dono() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update, delete: if dono();
+    }
+    match /usuarios/{uid} {
+      allow read: if dono();
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Usado pelo programa para saber se há atualização
+    match /configuracoes/{doc} {
+      allow read: if true;
+      allow write: if dono();
+    }
+  }
+}
