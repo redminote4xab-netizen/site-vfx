@@ -51,11 +51,36 @@ if (typeof document !== 'undefined') {
   let resumo = '';
 
   // junta os três campos e identifica cada arquivo pelo tipo
-  const anexos = () => [['rascunho', 'Rascunho'], ['digital', 'Arquivo digital'], ['fotos', 'Foto']].flatMap(([campo, tipo]) =>
+  const anexos = () => (form.elements.servico.value === 'loteamento'
+    ? [['rascunho', 'Rascunho'], ['digital', 'Arquivo digital'], ['fotos', 'Foto']]
+    : [['material', 'Material']]).flatMap(([campo, tipo]) =>
     [...form.elements[campo].files].map(a => new File([a], `${tipo} - ${a.name}`, { type: a.type })));
+
+  const nomeServico = () => form.elements.servico.selectedOptions[0].text;
+
+  // serviços sem cálculo automático: junta os detalhes e o valor é combinado depois
+  function sobConsulta(f) {
+    const geo = f.servico.value === 'georreferenciamento';
+    const descricao = f.descricao.value.trim(), prazo = f.prazo.value.trim(), link = f.link.value.trim();
+    enviar.disabled = salvar.disabled = !descricao;
+    saida.textContent = nomeServico();
+    saida.insertAdjacentHTML('beforeend', '<b>Sob consulta</b>' + (descricao
+      ? 'Envie o pedido e eu respondo com o valor.' : 'Descreva o que você precisa para enviar o pedido.'));
+    resumo = [`Olá! Sou ${f.nome.value.trim()} e quero um orçamento.`, `Serviço: ${nomeServico()}`,
+      `Cidade: ${f.cidade.value.trim() || 'não informada'}`,
+      geo && `Tipo de imóvel: ${f.imovel.value}`,
+      geo && `Área aproximada: ${f.areaGeo.value.trim() || 'não informada'}`,
+      `Detalhes: ${descricao}`, prazo && `Prazo desejado: ${prazo}`, link && `Link: ${link}`,
+      anexos().length && `Arquivos: ${anexos().map(a => a.name).join(', ')}`].filter(Boolean).join('\n');
+  }
 
   function atualizar() {
     const f = form.elements;
+    const servico = f.servico.value, loteamento = servico === 'loteamento';
+    modal.querySelectorAll('.grupo').forEach(g => g.hidden = !(g.dataset.para === servico ||
+      (g.dataset.para === 'outros' && !loteamento)));
+    modal.querySelector('.nota').hidden = !loteamento;
+    if (!loteamento) return sobConsulta(f);
     f.lotes.disabled = f.naoSeiLotes.checked;
     const frente = f.frente.valueAsNumber || 0, fundo = f.fundo.valueAsNumber || 0;
     const medidas = frente > 0 && fundo > 0;
@@ -93,7 +118,7 @@ if (typeof document !== 'undefined') {
       Terreno: ${num(area)} m²<br>${ruas} rua(s) de ${largura} m: menos ${num(r.areaRuas)} m²<br>
       Áreas verdes e públicas: menos ${num(r.areaReserva)} m²<br>Sobra para lotes: ${num(r.sobra)} m²` +
       (lotes !== null ? `<br>Na área cabem até ${num(r.cabem)} lotes` : '') + croqui(r, largura);
-    resumo = `Olá! Sou ${f.nome.value.trim()} e quero um orçamento.\nCidade: ${f.cidade.value.trim() || 'não informada'}\n` +
+    resumo = `Olá! Sou ${f.nome.value.trim()} e quero um orçamento.\nServiço: Loteamento\nCidade: ${f.cidade.value.trim() || 'não informada'}\n` +
       `Área: ${num(area)} m²${medidas ? ` (${frente} x ${fundo} m)` : ''}\nRelevo: ${f.relevo.value}\nJá tem topografia: ${f.topo.value}\n` +
       `Lotes: ${r.total} de ${num(lote)} m²\nRuas: ${ruas} de ${largura} m\nÁreas verdes e públicas: ${reserva}%\n${itens.join('\n')}${escolhidos ? `\nLotes escolhidos: ${escolhidos.join(', ')}` : ''}\nValor estimado: ${valor}` +
       (anexos().length ? `\nArquivos: ${anexos().map(a => a.name).join(', ')}` : '');
@@ -101,7 +126,7 @@ if (typeof document !== 'undefined') {
   }
 
   document.querySelectorAll('a[href="#contato"], .pedir').forEach(el =>
-    el.addEventListener('click', e => { e.preventDefault(); modal.showModal(); document.body.style.overflow = 'hidden'; }));
+    el.addEventListener('click', e => { e.preventDefault(); if (el.dataset.servico) { form.elements.servico.value = el.dataset.servico; atualizar(); } modal.showModal(); document.body.style.overflow = 'hidden'; }));
   modal.addEventListener('close', () => document.body.style.overflow = '');
   modal.querySelector('.fechar').onclick = () => modal.close();
   form.addEventListener('input', atualizar);
@@ -118,7 +143,7 @@ if (typeof document !== 'undefined') {
     salvar.textContent = 'Enviando...';
     try {
       const u = Dados.usuario() || await Dados.entrar(false);
-      await Dados.criar({ uid: u.uid, email: u.email, nome: form.elements.nome.value.trim(), resumo, status: 'na_fila', criado: Date.now() }, arquivos);
+      await Dados.criar({ uid: u.uid, email: u.email, nome: form.elements.nome.value.trim(), servico: nomeServico(), resumo, status: 'na_fila', criado: Date.now() }, arquivos);
       location.href = 'painel.html';
     } catch (e) { salvar.disabled = false; salvar.textContent = 'Salvar e acompanhar meu pedido'; alert('Não foi possível salvar: ' + e.message); }
   };

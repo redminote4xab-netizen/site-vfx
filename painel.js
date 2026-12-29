@@ -61,6 +61,7 @@ const data = ms => new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', ti
 function cartao(p, admin, pai) {
   const c = el('article', '', 'cartao', pai);
   el('strong', p.nome || 'Sem nome', '', c);
+  if (p.servico) el('div', p.servico, '', c);
   el('div', `${admin ? p.email + ' | ' : ''}${data(p.criado)}`, '', c);
   if (!admin) {
     el('div', 'Situação: ' + STATUS[p.status], '', c);
