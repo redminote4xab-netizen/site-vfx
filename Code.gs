@@ -2,7 +2,7 @@
 // Cole em script.google.com. Ver LEIA-ME.txt.
 const RAIZ = 'Delta VFX - Clientes';
 const API_KEY = 'AIzaSyC3ZDlMIGAk16oICVyNAIDaqjSbErzDTH8'; // a mesma do config.js
-const DONO = 'arlisson.batista.ab@gmail.com'; // o mesmo das regras
+const DONO = 'redmi.note4x.ab@gmail.com'; // o mesmo das regras
 const TIPOS = /\.(jpe?g|png|webp|gif|heic|pdf|txt|csv|dwg|dxf|kml|kmz|zip)$/i;
 const MAXIMO = 20 * 1024 * 1024;
 

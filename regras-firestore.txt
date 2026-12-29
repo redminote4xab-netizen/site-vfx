@@ -39,7 +39,7 @@ service cloud.firestore {
     // Site e ADM
     function dono() {
       return request.auth != null && request.auth.token.email_verified
-        && request.auth.token.email == 'arlisson.batista.ab@gmail.com';
+        && request.auth.token.email == 'redmi.note4x.ab@gmail.com';
     }
     match /pedidos/{pedidoId} {
       allow create: if request.auth != null

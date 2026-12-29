@@ -9,7 +9,7 @@ const FIREBASE_CONFIG = {
   appId: "1:780888026680:web:f6239450614a62b1db40cd",
   measurementId: "G-PFQN296R1M"
 };
-const ADMIN_EMAIL = 'arlisson.batista.ab@gmail.com';   // o mesmo das regras
+const ADMIN_EMAIL = 'redmi.note4x.ab@gmail.com';   // o mesmo das regras
 
 // URL do Apps Script que guarda os arquivos no Google Drive (termina em /exec)
 const DRIVE_URL = 'https://script.google.com/macros/s/AKfycbxY4JTDb8HkaDTicGNOyBuTA4NXnZHalfPyIKfW3hLVspsVC_XITlf1sYAUkFJgHOOBQQ/exec';
