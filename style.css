@@ -106,3 +106,14 @@ dialog .linha input[type=checkbox]{width:auto;flex:none;margin:0 1.6rem;accent-c
 summary{cursor:pointer}
 .resultado b.longo{font-size:clamp(1.9rem,3.2vw,3rem)}
 .resultado output>*{flex:none}
+
+.sites{padding:10vh 5vw;max-width:960px;margin:0 auto;scroll-margin-top:80px}
+.sites h2{font-size:clamp(3rem,8vw,6rem);margin-bottom:3vh}
+.sites .lista{margin:4vh 0}
+.sites details{border-bottom:1px solid #1d3d2b;padding:.9rem 0}
+.sites summary{cursor:pointer;font:400 1.4rem/1.2 Anton,Impact,sans-serif;text-transform:uppercase}
+.sites table{width:100%;border-collapse:collapse;margin:1rem 0}
+.sites td{padding:.55rem 0;border-bottom:1px solid #1d3d2b;vertical-align:top}
+.sites td+td{text-align:right;color:#2cf58a;font-weight:600;padding-left:1rem;width:38%}
+.sites h3{color:#2cf58a;font-size:1.05rem;margin-top:1.2rem}
+.sites ul{padding-left:1.2rem;margin-top:.6rem}
