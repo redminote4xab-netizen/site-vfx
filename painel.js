@@ -4,6 +4,29 @@ const main = document.querySelector('main'), sair = document.querySelector('#sai
 let parar = [];
 // cada conversa é montada uma vez só: redesenhar os cartões não apaga o que se digita
 const conversas = new Map();
+const entregas = new Map();
+let aba = 'abertos';
+const seguro = url => /^https:\/\/\S+$/i.test(url || '');
+// o dono cola aqui o link de download; o cliente vê na aba Finalizados
+function entrega(p) {
+  let f = entregas.get(p.id);
+  if (!f) {
+    f = el('form', '', 'entrega');
+    const campo = el('input', '', '', f);
+    campo.type = 'url'; campo.placeholder = 'Link do projeto pronto (https://)'; campo.setAttribute('aria-label', 'Link do projeto pronto');
+    campo.value = p.linkEntrega || '';
+    const botao = el('button', 'Salvar link', '', f);
+    campo.oninput = () => botao.textContent = 'Salvar link';
+    f.onsubmit = e => {
+      e.preventDefault();
+      const url = campo.value.trim();
+      if (url && !seguro(url)) return erro(new Error('o link precisa começar com https://'));
+      Dados.entregar(p.id, url).then(() => botao.textContent = 'Link salvo').catch(erro);
+    };
+    entregas.set(p.id, f);
+  }
+  return f;
+}
 function conversa(p, admin) {
   let c = conversas.get(p.id);
   const campoNova = admin ? 'novaDoCliente' : 'novaDoDono';
@@ -80,6 +103,14 @@ function cartao(p, admin, pai) {
     link.download = a.nome;
     Dados.link(a).then(url => link.href = url).catch(() => link.textContent = a.nome + ' (indisponível)');
   }
+  if (admin) c.append(entrega(p));
+  else if (p.status === 'finalizado') {
+    el('p', 'Seu projeto foi finalizado!', 'pronto', c);
+    if (seguro(p.linkEntrega)) {
+      const a = el('a', 'Baixar meu projeto', 'anexo', c);
+      a.href = p.linkEntrega; a.target = '_blank'; a.rel = 'noopener';
+    } else el('p', 'O link para baixar aparece aqui em breve.', '', c);
+  }
   c.append(conversa(p, admin));
 }
 
@@ -102,7 +133,7 @@ function painelAdmin(u) {
 }
 
 Dados.aoMudarUsuario(u => {
-  parar.forEach(f => f()); parar = []; conversas.clear();
+  parar.forEach(f => f()); parar = []; conversas.clear(); entregas.clear(); aba = 'abertos';
   main.replaceChildren();
   sair.hidden = !u;
   document.querySelector('#quem').textContent = u ? u.displayName : '';
@@ -118,10 +149,22 @@ Dados.aoMudarUsuario(u => {
     el('h1', 'Meus pedidos', '', main);
     const area = el('div', '', '', main);
     parar.push(Dados.ouvir(u, lista => {
-      redesenhar(area, () => {
-      if (!lista.length) el('p', 'Você ainda não tem pedidos. Faça um orçamento no site e toque em "Salvar e acompanhar".', '', area);
-      lista.sort((a, b) => b.criado - a.criado).forEach(p => cartao(p, false, area));
+      const mostrar = () => redesenhar(area, () => {
+        if (!lista.length) return el('p', 'Você ainda não tem pedidos. Faça um orçamento no site e toque em "Salvar e acompanhar".', '', area);
+        const prontos = lista.filter(p => p.status === 'finalizado');
+        const abas = el('div', '', 'abas', area);
+        const botao = (chave, texto) => {
+          const b = el('button', texto, '', abas);
+          b.setAttribute('aria-pressed', aba === chave);
+          b.onclick = () => { aba = chave; mostrar(); };
+        };
+        botao('abertos', `Em andamento (${lista.length - prontos.length})`);
+        botao('prontos', `Finalizados (${prontos.length})`);
+        if (prontos.length && aba === 'abertos') el('p', 'Você tem projeto finalizado. Abra a aba Finalizados para baixar.', 'pronto', area);
+        lista.filter(p => (p.status === 'finalizado') === (aba === 'prontos'))
+          .sort((a, b) => b.criado - a.criado).forEach(p => cartao(p, false, area));
       });
+      mostrar();
     }, erro));
   }
 });

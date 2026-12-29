@@ -22,3 +22,9 @@ ul{padding-left:18px;margin:24px 0}
 .chat p.minha { align-self: flex-end; background: #0b5d1e; }
 .chat form { display: flex; gap: 8px; }
 .chat input { flex: 1; min-width: 0; padding: 8px; font: inherit; }
+
+.abas{display:flex;flex-wrap:wrap;gap:8px;margin:1rem 0}
+.abas button[aria-pressed="false"]{opacity:.55}
+.pronto{color:#2cf58a;font-weight:600;margin:.6rem 0}
+.entrega{display:flex;flex-wrap:wrap;gap:8px;margin:.6rem 0}
+.entrega input{flex:1;min-width:0}

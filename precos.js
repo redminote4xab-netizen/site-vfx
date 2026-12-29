@@ -46,7 +46,7 @@ const CATALOGO = {
     grupos: [{ titulo: 'Informe a quantidade de cada serviço', itens: [
       ['Criação de logotipo simples', 150], ['Identidade visual básica', 350], ['Banner digital', 80], ['Arte para Instagram', 50],
       ['Cartão de visita', 80], ['Flyer digital', 80], ['Renderização 3D de produto', 200], ['Renderização arquitetônica', 250],
-      ['Planta humanizada', 150], ['Apresentação visual de projeto', 200, true]] }]
+      ['Apresentação visual de projeto', 200, true]] }]
   },
   site: {
     inicial: true,
@@ -71,7 +71,7 @@ const CATALOGO = {
       ['Hospedagem (onde o site fica publicado)', ['Você escolhe a plataforma. A mensalidade não está incluída no desenvolvimento, salvo se constar no orçamento.', 'GitHub Pages: gratuito, quando elegível.', 'Netlify Free: gratuito dentro dos limites.', 'Vercel Hobby: gratuito para projetos pessoais não comerciais.', 'Netlify Pro: a partir de US$ 20 por mês.', 'Vercel Pro: US$ 20 por mês.', 'Hostinger: conforme o plano.', 'Hospedagem profissional personalizada: sob consulta.', 'Valores em dólar variam com câmbio e impostos.', 'Indicamos: Netlify para sites estáticos, hospedagem profissional para empresas e, para sistemas, uma com banco de dados.']],
       ['Manutenção e suporte (opcional, por mês)', ['Básico, R$ 50: verificação e pequenos ajustes.', 'Essencial, R$ 100: atualização de textos e imagens.', 'Profissional, R$ 180: atualizações, ajustes e suporte.', 'Premium, R$ 300: manutenção contínua e melhorias.', 'Hospedagem, domínio, licenças e serviços externos não estão incluídos.']],
       ['O que você precisa enviar', ['Nome da empresa ou profissional e logotipo, se tiver.', 'Textos, fotos, vídeos e materiais de divulgação.', 'Telefone, WhatsApp, redes sociais e endereço, se necessário.', 'E-mail para o cadastro do domínio e o domínio atual, se já tiver.', 'Não precisamos da senha do seu e-mail: você cria e acessa as contas e autoriza a Delta a configurar.']],
-      ['Como funciona a contratação', ['A quantidade de páginas e funções é definida antes de começar.', 'O projeto começa após a aprovação do orçamento e o pagamento do sinal.', 'Até 2 rodadas de pequenos ajustes dentro do escopo aprovado.', 'Mudanças de estrutura ou de funções são cobradas à parte.', 'Projetos urgentes têm acréscimo de 30% a 50%.', 'Domínio, hospedagem, plugins e licenças podem gerar custos.', 'Depois de publicar, você recebe o endereço do site.', 'Propriedade do domínio e direitos sobre os materiais seguem o contrato.']]],
+      ['Como funciona a contratação', ['A quantidade de páginas e funções é definida antes de começar.', 'O projeto começa após a aprovação do orçamento e o pagamento do sinal.', 'Até 2 rodadas de pequenos ajustes dentro do escopo aprovado.', 'Mudanças de estrutura ou de funções são cobradas à parte.', 'Projetos urgentes têm acréscimo de 30% a 50%.', 'Domínio, hospedagem, plugins e licenças podem gerar custos.', 'Quando o projeto for finalizado, você recebe um aviso na aba Finalizados, em Meus pedidos, com o link para baixar. Para isso, salve o pedido no site.', 'Depois de publicar, você recebe o endereço do site.', 'Propriedade do domínio e direitos sobre os materiais seguem o contrato.']]],
     nota: 'Preços iniciais, conforme a complexidade. Domínio, hospedagem e manutenção mensal são explicados na seção de preços de sites.'
   },
   georreferenciamento: {
@@ -81,7 +81,7 @@ const CATALOGO = {
   }
 };
 
-const CONDICOES = ['Os valores são preços iniciais, sujeitos à análise do material e da complexidade.',
+const CONDICOES = ['Quando o projeto for finalizado, você recebe um aviso na aba Finalizados, em Meus pedidos, com o link para baixar. Para isso, salve o pedido no site.', 'Os valores são preços iniciais, sujeitos à análise do material e da complexidade.',
   'Projetos complexos são avaliados individualmente.', 'Você fornece os arquivos e materiais necessários.',
   'Estão incluídas até 2 rodadas de pequenos ajustes por projeto, conforme o escopo aprovado.',
   'Mudanças de conceito ou pedidos fora do escopo são cobrados à parte.', 'Projetos urgentes têm acréscimo de 30% a 50%.',
