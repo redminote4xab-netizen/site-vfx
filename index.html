@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delta VFX</title>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=servicos1">
+<link rel="stylesheet" href="style.css?v=servicos2">
 </head>
 <body>
 <header><img src="img/logo.png" alt="Delta VFX"><nav><a href="painel.html">Meus pedidos</a> <a href="#contato">Pedir orçamento</a></nav></header>
@@ -16,13 +16,16 @@
       <!-- Vídeo de fundo do topo. Arquivo: img/video_loteamento.mp4 -->
       <video src="img/video_loteamento.mp4" poster="img/humanizada.jpg" muted loop autoplay playsinline preload="auto" aria-label="Vídeo do loteamento"></video>
     </div>
-    <div class="full"><h1>O terreno<br>vira cidade</h1></div>
+    <div class="full">
+      <h1>O que eu faço</h1>
+      <ul><li><a href="#contato" data-servico="loteamento">Loteamento</a></li><li><a href="#contato" data-servico="georreferenciamento">Georreferenciamento</a></li><li><a href="#contato" data-servico="vfx">VFX</a></li><li><a href="#contato" data-servico="video">Edição de vídeo</a></li><li><a href="#contato" data-servico="imagem">Edição de imagem</a></li><li><a href="#contato" data-servico="artigo">Edição de artigos</a></li><li><a href="#contato" data-servico="site">Criação de sites</a></li></ul>
+    </div>
     <p class="after">Loteamento, georreferenciamento, VFX, edição de vídeo, imagem e artigos, e criação de sites.</p>
   </div>
 </section>
 
 <section class="servicos" id="servicos">
-  <h2>O que eu faço</h2>
+  <h2>Serviços</h2>
   <ul>
     <li><h3>Loteamento</h3><p>Topografia, projeto de quadras, ruas e lotes, e plantas humanizadas.</p><a href="#contato" data-servico="loteamento" aria-label="Pedir orçamento de Loteamento">Pedir orçamento</a></li>
     <li><h3>Georreferenciamento</h3><p>Levantamento e definição dos limites do imóvel com coordenadas.</p><a href="#contato" data-servico="georreferenciamento" aria-label="Pedir orçamento de Georreferenciamento">Pedir orçamento</a></li>
@@ -127,8 +130,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="config.js?v=drive2"></script>
-<script src="dados.js?v=drive2"></script>
+<script src="dados.js?v=servicos2"></script>
 <script src="orcamento.js?v=servicos1"></script>
-<script src="script.js"></script>
+<script src="script.js?v=servicos2"></script>
 </body>
 </html>

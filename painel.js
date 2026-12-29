@@ -63,8 +63,9 @@ function cartao(p, admin, pai) {
   el('strong', p.nome || 'Sem nome', '', c);
   if (p.servico) el('div', p.servico, '', c);
   el('div', `${admin ? p.email + ' | ' : ''}${data(p.criado)}`, '', c);
+  // a situação é só para visualizar: quem muda é o aplicativo
+  el('div', 'Situação: ' + (STATUS[p.status] || p.status), '', c);
   if (!admin) {
-    el('div', 'Situação: ' + STATUS[p.status], '', c);
     const barra = el('div', '', 'passos', c);
     const atual = PASSOS.indexOf(p.status === 'espera' ? 'andamento' : p.status);
     PASSOS.forEach((s, i) => el('span', STATUS[s], i <= atual ? 'feito' : '', barra));
@@ -80,15 +81,6 @@ function cartao(p, admin, pai) {
     Dados.link(a).then(url => link.href = url).catch(() => link.textContent = a.nome + ' (indisponível)');
   }
   c.append(conversa(p, admin));
-  if (!admin) return;
-  // abrir o orçamento avisa o cliente que você recebeu
-  det.addEventListener('toggle', () => { if (det.open && p.status === 'na_fila') Dados.mudar(p.id, 'aberto').catch(erro); });
-  const sel = el('select', '', '', c);
-  sel.setAttribute('aria-label', 'Mudar situação');
-  Object.entries(STATUS).forEach(([v, t]) => sel.add(new Option(t, v, false, v === p.status)));
-  sel.onchange = () => Dados.mudar(p.id, sel.value).catch(erro);
-  c.draggable = true;
-  c.ondragstart = e => e.dataTransfer.setData('text', p.id);
 }
 
 function painelAdmin(u) {
@@ -100,9 +92,6 @@ function painelAdmin(u) {
       const col = el('section', '', 'coluna', quadro);
       el('h2', `${titulo} (${itens.length})`, '', col);
       itens.forEach(p => cartao(p, true, col));
-      col.ondragover = e => { e.preventDefault(); col.classList.add('alvo'); };
-      col.ondragleave = () => col.classList.remove('alvo');
-      col.ondrop = e => { e.preventDefault(); Dados.mudar(e.dataTransfer.getData('text'), status).catch(erro); };
     } });
   }, erro));
   parar.push(Dados.ouvirUsuarios(lista => {

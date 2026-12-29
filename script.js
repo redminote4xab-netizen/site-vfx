@@ -16,6 +16,7 @@ function update() {
   for (const k of ['maskSize', 'webkitMaskSize']) masked.style[k] = `${w}px ${h}px`;
   for (const k of ['maskPosition', 'webkitMaskPosition']) masked.style[k] = pos;
   full.style.opacity = 1 - limit(p / 0.25);
+  full.style.visibility = p < 0.25 ? 'visible' : 'hidden';  // invisível não recebe toque
   after.style.opacity = limit((p - 0.7) / 0.15);
 
   // 2. Mesma câmera: uma linha varre a tela e transforma o terreno

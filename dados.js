@@ -45,7 +45,6 @@ const Dados = (() => {
         return lote.commit();
       },
       lida: (id, campo) => db.doc('pedidos/' + id).update({ [campo]: false }),
-      mudar: (id, status) => db.doc('pedidos/' + id).update({ status }),
       ouvir(u, cb, erro) {
         const col = db.collection('pedidos');
         const q = this.admin(u) ? col : col.where('uid', '==', u.uid);
@@ -96,7 +95,6 @@ const Dados = (() => {
     },
     async enviar(id, texto, de) { gravar('dv_msg_' + id, [...ler('dv_msg_' + id, []), { texto, de, em: Date.now() }]); dispatchEvent(new Event('dv_msg')); },
     async lida() {},
-    async mudar(id, status) { gravar('dv_pedidos', ler('dv_pedidos', []).map(p => p.id === id ? { ...p, status } : p)); redesenhar(); },
     ouvir(u, cb) {
       redesenhar = () => cb(ler('dv_pedidos', []).filter(p => this.admin(u) || p.uid === u.uid));
       addEventListener('storage', redesenhar); redesenhar();
