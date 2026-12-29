@@ -3,6 +3,21 @@ const Dados = (() => {
   if (FIREBASE_CONFIG) {
     firebase.initializeApp(FIREBASE_CONFIG);
     const auth = firebase.auth(), db = firebase.firestore(), cofre = firebase.storage();
+    // manda um arquivo para o Google Drive (Apps Script)
+    async function paraDrive(arquivo, cliente) {
+      if (!DRIVE_URL) throw new Error('o envio de arquivos ainda não foi configurado.');
+      const conteudo = await new Promise((ok, falha) => {
+        const leitor = new FileReader();
+        leitor.onload = () => ok(leitor.result.split(',')[1] || '');
+        leitor.onerror = () => falha(leitor.error);
+        leitor.readAsDataURL(arquivo);
+      });
+      const idToken = await auth.currentUser.getIdToken();
+      // corpo em texto simples: o Apps Script não aceita a pré-consulta do CORS
+      const r = await fetch(DRIVE_URL, { method: 'POST', body: JSON.stringify({ acao: 'enviar', idToken, cliente, nomeArquivo: arquivo.name, conteudo }) });
+      const resposta = await r.json();
+      if (!resposta.ok) throw new Error(resposta.erro);
+    }
     return {
       demo: false,
       entrar: () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r => r.user),
@@ -15,10 +30,9 @@ const Dados = (() => {
       }),
       async criar(p, arquivos = []) {
         const doc = db.collection('pedidos').doc(), enviados = [];
-        for (const [i, a] of arquivos.entries()) {
-          const caminho = `pedidos/${p.uid}/${doc.id}/${i}-${a.name}`;
-          await cofre.ref(caminho).put(a, { contentDisposition: 'attachment' });
-          enviados.push({ nome: a.name, caminho });
+        for (const a of arquivos) {
+          await paraDrive(a, p.nome);
+          enviados.push({ nome: a.name, drive: true, caminho: '' });
         }
         await doc.set({ ...p, arquivos: enviados });
       },

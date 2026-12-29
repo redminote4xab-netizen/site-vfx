@@ -10,3 +10,6 @@ const FIREBASE_CONFIG = {
   measurementId: "G-PFQN296R1M"
 };
 const ADMIN_EMAIL = 'arlisson.batista.ab@gmail.com';   // o mesmo das regras
+
+// URL do Apps Script que guarda os arquivos no Google Drive (termina em /exec)
+const DRIVE_URL = '';

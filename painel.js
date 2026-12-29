@@ -72,6 +72,8 @@ function cartao(p, admin, pai) {
   el('summary', 'Ver orçamento', '', det);
   el('pre', p.resumo, '', det);
   for (const a of p.arquivos || []) {
+    // arquivos no Drive são apagados depois de baixados: mostra só o nome
+    if (a.drive) { el('span', 'Arquivo enviado: ' + a.nome, 'anexo', det); continue; }
     const link = el('a', 'Baixar ' + a.nome, 'anexo', det);
     link.download = a.nome;
     Dados.link(a).then(url => link.href = url).catch(() => link.textContent = a.nome + ' (indisponível)');
