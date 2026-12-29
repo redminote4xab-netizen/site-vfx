@@ -12,4 +12,4 @@ const FIREBASE_CONFIG = {
 const ADMIN_EMAIL = 'arlisson.batista.ab@gmail.com';   // o mesmo das regras
 
 // URL do Apps Script que guarda os arquivos no Google Drive (termina em /exec)
-const DRIVE_URL = '';
+const DRIVE_URL = 'https://script.google.com/macros/s/AKfycbxY4JTDb8HkaDTicGNOyBuTA4NXnZHalfPyIKfW3hLVspsVC_XITlf1sYAUkFJgHOOBQQ/exec';
