@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delta VFX</title>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=servicos2">
+<link rel="stylesheet" href="style.css?v=precos1">
 </head>
 <body>
 <header><img src="img/logo.png" alt="Delta VFX"><nav><a href="painel.html">Meus pedidos</a> <a href="#contato">Pedir orçamento</a></nav></header>
@@ -18,9 +18,9 @@
     </div>
     <div class="full">
       <h1>O que eu faço</h1>
-      <ul><li><a href="#contato" data-servico="loteamento">Loteamento</a></li><li><a href="#contato" data-servico="georreferenciamento">Georreferenciamento</a></li><li><a href="#contato" data-servico="vfx">VFX</a></li><li><a href="#contato" data-servico="video">Edição de vídeo</a></li><li><a href="#contato" data-servico="imagem">Edição de imagem</a></li><li><a href="#contato" data-servico="artigo">Edição de artigos</a></li><li><a href="#contato" data-servico="site">Criação de sites</a></li></ul>
+      <ul><li><a href="#contato" data-servico="loteamento">Loteamento</a></li><li><a href="#contato" data-servico="georreferenciamento">Georreferenciamento</a></li><li><a href="#contato" data-servico="vfx">VFX e 3D</a></li><li><a href="#contato" data-servico="video">Edição de vídeo</a></li><li><a href="#contato" data-servico="imagem">Edição de imagem</a></li><li><a href="#contato" data-servico="artigo">Edição de artigos</a></li><li><a href="#contato" data-servico="design">Design gráfico</a></li><li><a href="#contato" data-servico="site">Criação de sites</a></li></ul>
     </div>
-    <p class="after">Loteamento, georreferenciamento, VFX, edição de vídeo, imagem e artigos, e criação de sites.</p>
+    <p class="after">Loteamento, georreferenciamento, VFX, edição de vídeo, imagem e artigos, design e criação de sites.</p>
   </div>
 </section>
 
@@ -29,10 +29,11 @@
   <ul>
     <li><h3>Loteamento</h3><p>Topografia, projeto de quadras, ruas e lotes, e plantas humanizadas.</p><a href="#contato" data-servico="loteamento" aria-label="Pedir orçamento de Loteamento">Pedir orçamento</a></li>
     <li><h3>Georreferenciamento</h3><p>Levantamento e definição dos limites do imóvel com coordenadas.</p><a href="#contato" data-servico="georreferenciamento" aria-label="Pedir orçamento de Georreferenciamento">Pedir orçamento</a></li>
-    <li><h3>VFX</h3><p>Efeitos visuais, composição e animação para os seus vídeos.</p><a href="#contato" data-servico="vfx" aria-label="Pedir orçamento de VFX">Pedir orçamento</a></li>
+    <li><h3>VFX e 3D</h3><p>Efeitos visuais, CGI, modelagem e animação 3D integrados aos seus vídeos.</p><a href="#contato" data-servico="vfx" aria-label="Pedir orçamento de VFX e 3D">Pedir orçamento</a></li>
     <li><h3>Edição de vídeo</h3><p>Cortes, legendas, trilha e acabamento para redes sociais e apresentações.</p><a href="#contato" data-servico="video" aria-label="Pedir orçamento de Edição de vídeo">Pedir orçamento</a></li>
     <li><h3>Edição de imagem</h3><p>Tratamento de fotos, montagens, remoção de fundo e artes.</p><a href="#contato" data-servico="imagem" aria-label="Pedir orçamento de Edição de imagem">Pedir orçamento</a></li>
     <li><h3>Edição de artigos</h3><p>Revisão, formatação e organização de textos e artigos.</p><a href="#contato" data-servico="artigo" aria-label="Pedir orçamento de Edição de artigos">Pedir orçamento</a></li>
+    <li><h3>Design gráfico</h3><p>Logotipos, identidade visual, artes, renderizações 3D e plantas humanizadas.</p><a href="#contato" data-servico="design" aria-label="Pedir orçamento de Design gráfico">Pedir orçamento</a></li>
     <li><h3>Criação de sites</h3><p>Sites que funcionam bem no computador e no celular.</p><a href="#contato" data-servico="site" aria-label="Pedir orçamento de Criação de sites">Pedir orçamento</a></li>
   </ul>
 </section>
@@ -66,7 +67,7 @@
   <h2 id="t-orc">Orçamento</h2>
   <form novalidate>
     <div class="campos">
-    <label class="inteiro">Qual é o tipo de trabalho?<select name="servico"><option value="loteamento">Loteamento</option><option value="georreferenciamento">Georreferenciamento</option><option value="vfx">VFX</option><option value="video">Edição de vídeo</option><option value="imagem">Edição de imagem</option><option value="artigo">Edição de artigos</option><option value="site">Criação de sites</option></select></label>
+    <label class="inteiro">Qual é o tipo de trabalho?<select name="servico"><option value="loteamento">Loteamento</option><option value="georreferenciamento">Georreferenciamento</option><option value="vfx">VFX, CGI e 3D</option><option value="video">Edição de vídeo</option><option value="imagem">Edição de imagem</option><option value="artigo">Edição de artigos</option><option value="design">Design gráfico</option><option value="site">Criação de sites</option></select></label>
     <label>Seu nome<input name="nome" required autocomplete="name"></label>
     <label>Cidade<input name="cidade"></label>
     <div class="grupo" data-para="loteamento">
@@ -104,8 +105,10 @@
       <label>Tipo de imóvel<select name="imovel"><option>Rural</option><option>Urbano</option><option>Não sei</option></select></label>
       <label>Área aproximada (opcional)<input name="areaGeo" placeholder="Ex.: 12 hectares"></label>
     </div>
+    <div class="tabela" hidden></div>
     <div class="grupo" data-para="outros" hidden>
-      <label class="inteiro">Descreva o que você precisa<textarea name="descricao" rows="5" maxlength="3000"></textarea></label>
+      <label class="check inteiro"><input name="urgente" type="checkbox">Projeto urgente (acréscimo de 30% a 50%)</label>
+      <label class="inteiro"><span class="rotulo">Descreva o que você precisa</span><textarea name="descricao" rows="5" maxlength="3000"></textarea></label>
       <label>Prazo desejado (opcional)<input name="prazo" placeholder="Ex.: até o dia 20"></label>
       <label>Link do material ou de um exemplo (opcional)<input name="link" type="url" placeholder="https://"></label>
       <fieldset class="envios simples">
@@ -114,6 +117,7 @@
         <small>Até 10 arquivos, de 20 MB cada. Eles são enviados ao tocar em "Salvar e acompanhar meu pedido".</small>
       </fieldset>
     </div>
+    <details class="condicoes"><summary>Condições comerciais</summary><ul></ul></details>
     </div>
     <aside class="resultado">
       <output aria-live="polite"></output>
@@ -131,7 +135,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="config.js?v=drive2"></script>
 <script src="dados.js?v=servicos2"></script>
-<script src="orcamento.js?v=servicos1"></script>
+<script src="precos.js?v=precos1"></script>
+<script src="orcamento.js?v=precos1"></script>
 <script src="script.js?v=servicos2"></script>
 </body>
 </html>

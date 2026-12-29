@@ -92,3 +92,17 @@ dialog [hidden]{display:none}
 .campos .inteiro,.envios.simples{grid-column:1/-1}
 dialog textarea{font:inherit;color:inherit;background:#000;border:1px solid #3a6b50;padding:.4rem .6rem;width:100%;resize:vertical}
 .envios.simples{grid-template-columns:1fr}
+/* tabela de preços no orçamento */
+.tabela,.condicoes{grid-column:1/-1;min-width:0}
+.precos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 16px}
+.precos h3{grid-column:1/-1;font-size:1rem;color:#2cf58a;margin-top:8px}
+.precos p,.precos details,.precos ul{grid-column:1/-1}
+.precos ul,.condicoes ul{padding-left:18px;font-size:.85rem}
+dialog .precos .linha{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;border-bottom:1px solid #1d3d2b;padding:4px 0}
+.linha span{flex:1}
+.linha b{font-weight:600;white-space:nowrap;text-align:right}
+dialog .linha input[type=number]{width:4.2rem;flex:none}
+dialog .linha input[type=checkbox]{width:auto;flex:none;margin:0 1.6rem;accent-color:#2cf58a}
+summary{cursor:pointer}
+.resultado b.longo{font-size:clamp(1.9rem,3.2vw,3rem)}
+.resultado output>*{flex:none}

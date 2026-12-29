@@ -58,19 +58,108 @@ if (typeof document !== 'undefined') {
 
   const nomeServico = () => form.elements.servico.selectedOptions[0].text;
 
-  // serviços sem cálculo automático: junta os detalhes e o valor é combinado depois
-  function sobConsulta(f) {
-    const geo = f.servico.value === 'georreferenciamento';
+  const reaisDe = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  // monta, a partir do precos.js, os campos de escolha de cada serviço
+  const tabela = modal.querySelector('.tabela');
+  const no = (tag, texto, classe, pai) => {
+    const e = document.createElement(tag);
+    if (texto) e.textContent = texto;
+    if (classe) e.className = classe;
+    pai?.append(e);
+    return e;
+  };
+  const preco = ([, v, minimo]) => v === null ? 'sob consulta' : (minimo ? 'a partir de ' : '') + reaisDe(v);
+  const campo = (tag, nome, pai, attrs = {}) => Object.assign(no(tag, '', '', pai), { name: nome }, attrs);
+  const lista = (titulo, itens, pai) => { no('h3', titulo, '', pai); const u = no('ul', '', '', pai); itens.forEach(t => no('li', t, '', u)); };
+
+  for (const [chave, c] of Object.entries(CATALOGO)) {
+    const bloco = no('div', '', 'precos', tabela);
+    bloco.dataset.servico = chave;
+    if (c.modalidades) {
+      const l = no('label', 'Responsável técnico', '', bloco), sel = campo('select', `${chave}_modalidade`, l);
+      c.modalidades.forEach((m, i) => sel.add(new Option(`${m[0]}: ${reaisDe(m[1])}`, i)));
+      lista('O pacote completo inclui', c.inclui, bloco);
+    }
+    if (c.duracoes) {
+      const l = no('label', c.rotuloDuracao, '', bloco), sel = campo('select', `${chave}_duracao`, l);
+      sel.add(new Option('Escolha a duração', ''));
+      c.duracoes.forEach((d, i) => sel.add(new Option(`${d[0]}: ${preco(d)}`, i)));
+      const q = no('label', 'Quantos vídeos', '', bloco);
+      campo('input', `${chave}_videos`, q, { type: 'number', min: 1, max: 999, value: 1 });
+    }
+    if (c.adicionais) {
+      no('h3', 'Serviços adicionais (por vídeo)', '', bloco);
+      c.adicionais.forEach((item, i) => {
+        const l = no('label', '', 'linha', bloco);
+        campo('input', `${chave}_adicional_${i}`, l, { type: 'checkbox' });
+        no('span', item[0], '', l); no('b', preco(item), '', l);
+      });
+    }
+    (c.grupos || []).forEach((g, gi) => {
+      no('h3', g.titulo, '', bloco);
+      g.itens.forEach((item, i) => {
+        const l = no('label', '', 'linha', bloco);
+        campo('input', `${chave}_qtd_${gi}-${i}`, l, { type: 'number', min: 0, max: 999, placeholder: '0', inputMode: 'numeric' });
+        no('span', item[0], '', l); no('b', preco(item), '', l);
+      });
+    });
+    if (c.inclui && !c.modalidades) {
+      const d = no('details', '', '', bloco);
+      no('summary', 'O que está incluído, conforme o projeto', '', d);
+      const u = no('ul', '', '', d); c.inclui.forEach(t => no('li', t, '', u));
+    }
+    if (c.nota) no('p', c.nota, '', bloco);
+  }
+  CONDICOES.forEach(t => no('li', t, '', modal.querySelector('.condicoes ul')));
+
+  // lê o que a pessoa marcou na tabela do serviço
+  function escolhas(f, chave) {
+    const c = CATALOGO[chave], inteiro = (nome, min) => Math.min(999, Math.max(min, Math.floor(f[nome].valueAsNumber) || min));
+    const qtd = {};
+    (c.grupos || []).forEach((g, gi) => g.itens.forEach((_, i) => qtd[`${gi}-${i}`] = inteiro(`${chave}_qtd_${gi}-${i}`, 0)));
+    return { qtd,
+      duracao: c.duracoes ? f[`${chave}_duracao`].value : '',
+      videos: c.duracoes ? inteiro(`${chave}_videos`, 1) : 1,
+      adicionais: (c.adicionais || []).map((_, i) => i).filter(i => f[`${chave}_adicional_${i}`].checked),
+      modalidade: c.modalidades ? +f[`${chave}_modalidade`].value : 0 };
+  }
+
+  // todos os serviços que não são loteamento
+  function outrosServicos(f) {
+    const chave = f.servico.value, geo = chave === 'georreferenciamento';
     const descricao = f.descricao.value.trim(), prazo = f.prazo.value.trim(), link = f.link.value.trim();
-    enviar.disabled = salvar.disabled = !descricao;
-    saida.textContent = nomeServico();
-    saida.insertAdjacentHTML('beforeend', '<b>Sob consulta</b>' + (descricao
-      ? 'Envie o pedido e eu respondo com o valor.' : 'Descreva o que você precisa para enviar o pedido.'));
+    const r = CATALOGO[chave] ? calcularServico(chave, escolhas(f, chave)) : null;
+    f.urgente.closest('label').hidden = !r;
+    modal.querySelector('.rotulo').textContent = r ? 'Detalhes do pedido (opcional)' : 'Descreva o que você precisa';
+    const escolheu = !!r?.linhas.length;
+    enviar.disabled = salvar.disabled = !(escolheu || descricao);
+
+    let titulo = nomeServico(), valor = 'Sob consulta', aviso;
+    if (!r) aviso = descricao ? 'Envie o pedido e eu respondo com o valor.' : 'Descreva o que você precisa para enviar o pedido.';
+    else if (!escolheu) { valor = reaisDe(0); aviso = 'Escolha o que você precisa para ver o valor.'; }
+    else {
+      const urgente = f.urgente.checked;
+      if (r.total) {
+        valor = urgente ? `${reaisDe(r.total * 1.3)} a ${reaisDe(r.total * 1.5)}` : reaisDe(r.total);
+        titulo += r.aPartir ? ': a partir de' : ': valor estimado';
+      }
+      aviso = (r.consultar ? 'Há itens sob consulta que não estão somados. ' : '') + (urgente ? 'Já com o acréscimo de urgência.' : '');
+    }
+    saida.textContent = '';
+    no('span', titulo, '', saida);
+    no('b', valor, valor.length > 14 ? 'longo' : '', saida);
+    (r?.linhas || []).forEach(([nome, v]) => no('span', `${nome}: ${v === null ? 'sob consulta' : reaisDe(v)}`, '', saida));
+    if (aviso) no('strong', aviso, '', saida);
+
     resumo = [`Olá! Sou ${f.nome.value.trim()} e quero um orçamento.`, `Serviço: ${nomeServico()}`,
       `Cidade: ${f.cidade.value.trim() || 'não informada'}`,
       geo && `Tipo de imóvel: ${f.imovel.value}`,
       geo && `Área aproximada: ${f.areaGeo.value.trim() || 'não informada'}`,
-      `Detalhes: ${descricao}`, prazo && `Prazo desejado: ${prazo}`, link && `Link: ${link}`,
+      ...(r?.linhas || []).map(([nome, v]) => `- ${nome}: ${v === null ? 'sob consulta' : reaisDe(v)}`),
+      r && f.urgente.checked && 'Projeto urgente',
+      r?.total && `Valor ${r.aPartir ? 'a partir de' : 'estimado'}: ${valor}${r.consultar ? ' (mais itens sob consulta)' : ''}`,
+      descricao && `Detalhes: ${descricao}`, prazo && `Prazo desejado: ${prazo}`, link && `Link: ${link}`,
       anexos().length && `Arquivos: ${anexos().map(a => a.name).join(', ')}`].filter(Boolean).join('\n');
   }
 
@@ -80,7 +169,9 @@ if (typeof document !== 'undefined') {
     modal.querySelectorAll('.grupo').forEach(g => g.hidden = !(g.dataset.para === servico ||
       (g.dataset.para === 'outros' && !loteamento)));
     modal.querySelector('.nota').hidden = !loteamento;
-    if (!loteamento) return sobConsulta(f);
+    tabela.hidden = !CATALOGO[servico];
+    tabela.querySelectorAll('.precos').forEach(b => b.hidden = b.dataset.servico !== servico);
+    if (!loteamento) return outrosServicos(f);
     f.lotes.disabled = f.naoSeiLotes.checked;
     const frente = f.frente.valueAsNumber || 0, fundo = f.fundo.valueAsNumber || 0;
     const medidas = frente > 0 && fundo > 0;
