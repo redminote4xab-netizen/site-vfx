@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa dos lotes | Delta VFX</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#f2fff7;font:400 1rem/1.5 Archivo,Arial,sans-serif}
+body{display:grid;grid-template:auto 1fr/340px 1fr}
+header{grid-column:1/-1;display:flex;gap:16px;align-items:center;padding:10px 16px;border-bottom:1px solid #164d30}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.1}
+h1{font-size:1.4rem;margin-right:auto}
+a{color:#2cf58a}
+aside{overflow:auto;padding:16px;min-height:0}
+#mapa{position:relative;min-height:0}
+#mapa p{padding:2rem}
+#rotaEndereco,select,button{font:inherit;padding:.5rem;background:#03130b;color:#f2fff7;border:1px solid #2cf58a;width:100%;margin-top:8px;cursor:pointer}
+#mapa gmp-map-3d{display:block;width:100%;height:100%}
+header button{width:auto;margin:0}
+h2{font-size:2rem;margin:20px 0 8px}
+#rotaTexto ol{margin:8px 0 8px 1.2rem}
+#rotaTexto li{margin-bottom:4px}
+#rotaTexto strong{font-size:1.3rem}
+#navegar{position:fixed;z-index:30;top:76px;right:76px;width:auto;margin:0;padding:.8rem 1.2rem;background:#1a73e8;border:2px solid #fff;color:#fff;font-weight:600;box-shadow:0 2px 10px #0009}
+#navPainel{position:fixed;z-index:30;left:12px;right:12px;bottom:40px;max-width:520px;margin:auto;padding:14px;background:#03130b;border:1px solid #2cf58a}
+#navPasso{font-size:1.4rem;font-weight:600}
+[hidden]{display:none!important}
+body.navegando{grid-template:auto 1fr/1fr}
+body.navegando aside{display:none}
+body.navegando #mapa{grid-row:2}
+dt{color:#9bbfac;margin-top:10px}
+dd{font-size:1.15rem}
+ul{margin-left:1.1rem}
+.st{display:inline-block;padding:.15rem .7rem;font-weight:600;color:#000}
+@media(max-width:720px){body{grid-template:auto 55% 1fr/1fr}#mapa{grid-row:2}}
+</style>
+</head>
+<body>
+<header><h1 id="titulo">Mapa dos lotes</h1><a id="vista" href="?vista=2d">Ver de cima</a><a href="index.html">Voltar ao site</a><button id="entrar">Entrar como dono</button></header>
+<aside>
+  <label>Quadra<select id="quadra"></select></label>
+  <label>Lote<select id="lote"></select></label>
+  <label>Situação<select id="filtro"><option value="">Todas</option></select></label>
+  <p><label><input type="checkbox" id="medidas" autocomplete="off"> Mostrar todas as medidas</label></p>
+  <p id="resumo" aria-live="polite"></p>
+  <div id="ficha" aria-live="polite"><h2>Escolha um lote</h2><p>Toque em um lote no mapa ou use as listas acima.</p></div>
+  <section id="chegar">
+    <h2>Como chegar</h2>
+    <label>De onde você sai?<input id="rotaEndereco" placeholder="Rua, bairro, cidade"></label>
+    <button id="rotaBuscar">Traçar rota</button>
+    <button id="rotaAlfinete">Marcar alfinete no mapa</button>
+    <button id="rotaPonto">Fazer a rota passar por um ponto</button>
+    <button id="rotaLimpar">Limpar rota</button>
+    <p id="rotaTexto" aria-live="polite"></p>
+  </section>
+</aside>
+<main id="mapa"></main>
+<button id="navegar" hidden>Navegar até o lote</button>
+<div id="navPainel" hidden><p id="navPasso" aria-live="polite"></p><p id="navResta"></p><small>Carro 3D: “Car Concept”, Khronos glTF Sample Assets, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (reduzido).</small><button id="navSair">Sair da navegação</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js?v=lotes3"></script>
+<script src="rota.js?v=7"></script>
+<script src="navegar.js?v=4"></script>
+<script src="lotes.js?v=9"></script>
+</body>
+</html>

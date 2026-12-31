@@ -67,6 +67,11 @@ service cloud.firestore {
       allow read: if dono();
       allow create, update: if request.auth != null && request.auth.uid == userId;
     }
+    // Situação dos lotes: todos veem, só o dono altera
+    match /loteamentos/{loteamentoId} {
+      allow read: if true;
+      allow write: if dono();
+    }
     match /{document=**} {
       allow read, write: if false;
     }

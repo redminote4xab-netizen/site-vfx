@@ -13,3 +13,6 @@ const ADMIN_EMAIL = 'redmi.note4x.ab@gmail.com';   // o mesmo das regras
 
 // URL do Apps Script que guarda os arquivos no Google Drive (termina em /exec)
 const DRIVE_URL = 'https://script.google.com/macros/s/AKfycbxY4JTDb8HkaDTicGNOyBuTA4NXnZHalfPyIKfW3hLVspsVC_XITlf1sYAUkFJgHOOBQQ/exec';
+
+// Chave do Google Maps (Maps JavaScript API), usada no mapa de lotes.html
+const GOOGLE_MAPS_KEY = 'AIzaSyAMpIflwc-96xaAEo4q8fhJmfCjfNcURBY';
