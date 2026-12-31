@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Modo navegar | Delta VFX</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:#03130b;color:#f2fff7;font:400 1rem/1.4 Arial,sans-serif}
+header,footer{padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header{padding-top:max(8px,env(safe-area-inset-top))}
+footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+a{color:#2cf58a}
+form{flex:1;display:flex;gap:8px;min-width:200px}
+input,button{font:inherit;padding:.55rem .8rem;background:#03130b;color:#f2fff7;border:1px solid #2cf58a;border-radius:6px}
+input{flex:1;min-width:0}
+button{cursor:pointer}
+.forte{background:#2cf58a;color:#000;font-weight:700}
+#mapa,#mapa3d{flex:1;min-height:0}
+#mapa3d gmp-map-3d{display:block;width:100%;height:100%}
+dialog{margin:auto;width:min(480px,100% - 24px);padding:16px;background:#03130b;color:#f2fff7;border:1px solid #2cf58a}
+dialog::backdrop{background:#000b}
+.carros{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.carros img{display:block;width:100%;height:auto}
+dialog small{display:block;margin-top:10px;font-size:.75rem;color:#9bbfac}
+#aviso,#detalhe{width:100%}
+#aviso{font-size:1.1rem;font-weight:700}
+#detalhe{color:#9bbfac;font-size:.9rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="index.html">Voltar</a><form id="busca"><input id="texto" type="search" placeholder="Buscar rua ou lugar" aria-label="Buscar rua ou lugar"><button>Buscar</button></form></header>
+<main id="mapa"></main><div id="mapa3d" hidden></div>
+<footer>
+  <p id="aviso" aria-live="polite">Carregando o mapa…</p><p id="detalhe"></p>
+  <button id="rotaBtn" class="forte" hidden>Como chegar</button>
+  <button id="iniciar" class="forte" hidden>Iniciar navegação</button>
+  <button id="parar" hidden>Parar</button>
+  <button id="remover" hidden>Remover alfinete</button>
+  <button id="trocar" hidden>Trocar carro</button>
+  <button id="ver3d">Mapa 3D</button>
+  <button id="eu">Onde estou</button>
+  <button id="voz" aria-pressed="true">Voz ligada</button>
+</footer>
+<dialog id="garagem"><h2>Escolha seu carro</h2><form method="dialog"><div class="carros">
+<button type="button" data-carro="hilux"><img src="img/carro-hilux.png" alt="" width="480" height="300">Toyota Hilux</button>
+<button type="button" data-carro="fox"><img src="img/carro-fox.png" alt="" width="480" height="300">VW Fox</button>
+</div><button>Cancelar</button></form><small>Modelos 3D: <a href="https://sketchfab.com/3d-models/2005-toyota-hilux-9fa85fabdd834a30a6fa511094b630df" target="_blank" rel="noopener">2005 Toyota Hilux</a>, de ActsOfDoge; <a href="https://sketchfab.com/3d-models/2004-volkswagen-fox-2673fe0f4af14326abbdb5b8d704b4e7" target="_blank" rel="noopener">2004 Volkswagen Fox</a>, de tonielpro520 (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</small></dialog>
+<script src="config.js?v=lotes3"></script>
+<script src="bussola.js?v=1"></script>
+<script src="boneco.js?v=1"></script>
+<script src="mapa-desenho.js?v=2"></script>
+<script src="mapa.js?v=3"></script>
+</body>
+</html>

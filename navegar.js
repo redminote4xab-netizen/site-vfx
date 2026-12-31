@@ -29,6 +29,16 @@ function pontoEm(m) {
 }
 const rumo = (a, b) => Math.atan2((b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180), b.lat - a.lat) * 180 / Math.PI;
 
+// parado ou devagar, o carro segue o celular; andando rápido, segue o caminho
+const direcao = graus => nav.rapido || bussola.graus === null ? graus : bussola.graus;
+bussola.ouvintes.push(h => {
+  if (!nav.ligado || !nav.seta || nav.rapido) return;
+  if (plano) return nav.seta.setIcon(icone(h));
+  andarCarro(nav.alvo, h, 200);
+  mapa.heading = h;
+});
+const icone = graus => ({ path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale: 7, rotation: graus, fillColor: '#1a73e8', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 });
+
 // carros da pasta modelos. "frente" corrige o lado do modelo: se andar de ré, troque 0 por 180 (ou o contrário)
 const CARROS = {
   hilux: { arquivo: 'modelos/TOYOTA HILUX.glb', frente: 0 },
@@ -39,12 +49,12 @@ try { const salvo = localStorage.getItem('carro'); if (CARROS[salvo]) carro = sa
 const virar = graus => ({ heading: (graus + CARROS[carro].frente + 720) % 360, tilt: 270, roll: 0 });
 
 // desliza o carro da posição atual até a nova, virando pelo lado mais curto
-function andarCarro(p, graus) {
+function andarCarro(p, graus, duracao = 1000) {
   const de = { ...nav.carro }, giro = ((graus - de.graus + 540) % 360) - 180, inicio = performance.now();
   cancelAnimationFrame(nav.quadro);
   const passo = agora => {
     if (!nav.seta) return;
-    const t = Math.max(0, Math.min(1, (agora - inicio) / 1000));
+    const t = Math.max(0, Math.min(1, (agora - inicio) / duracao));
     nav.carro = { lat: de.lat + (p.lat - de.lat) * t, lng: de.lng + (p.lng - de.lng) * t, graus: de.graus + giro * t };
     nav.seta.position = { lat: nav.carro.lat, lng: nav.carro.lng, altitude: 0 };
     nav.seta.orientation = virar(nav.carro.graus);
@@ -54,12 +64,14 @@ function andarCarro(p, graus) {
 }
 
 async function moverSeta(p, graus) {
+  nav.alvo = p;
+  graus = direcao(graus);
   if (plano) {
     const { Marker } = await google.maps.importLibrary('marker');
     if (!nav.ligado) return;
     nav.seta ||= new Marker({ map: mapa, zIndex: 20 });
     nav.seta.setPosition(p);
-    nav.seta.setIcon({ path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale: 7, rotation: graus, fillColor: '#1a73e8', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 });
+    nav.seta.setIcon(icone(graus));
     mapa.setCenter(p); mapa.setZoom(19);
     return;
   }
@@ -78,7 +90,8 @@ async function moverSeta(p, graus) {
 function posicao(p) {
   if (!nav.ligado) return;
   nav.ultima = p;
-  if (!nav.pronta) return primeiraRota(p);
+  // sem rota ainda (ou serviço fora do ar), o carro já aparece e anda
+  if (!nav.pronta) { moverSeta(p, rumo(p, atual.centro)); return primeiraRota(p); }
   const r = naRota(p), fim = atual.centro, resto = metros(rota.caminho.at(-1), fim);
   // fora da rota: traça outra a partir da seta (no máximo uma a cada 8 s, sem perder a última leitura)
   const limite = Math.max(40, Math.min(nav.precisao, 100));
@@ -88,7 +101,8 @@ function posicao(p) {
     if (falta <= 0) { nav.pronta = false; nav.recalculo = 0; moverSeta(p, nav.anterior); return primeiraRota(p); }
     nav.espera = setTimeout(() => posicao(nav.ultima), falta);
   }
-  const noCaminho = r.fora <= limite, ponto = noCaminho ? pontoEm(r.andado) : p;
+  // só gruda o carro na linha quando está bem perto dela; senão mostra a posição real
+  const noCaminho = r.fora <= limite, ponto = r.fora <= Math.max(8, Math.min(nav.precisao, 20)) ? pontoEm(r.andado) : p;
   const frente = noCaminho && r.total - r.andado > 3 ? pontoEm(r.andado + 25) : fim;
   nav.anterior = rumo(ponto, frente);
   moverSeta(ponto, nav.anterior);
@@ -119,7 +133,8 @@ async function primeiraRota(p) {
 
 async function ligar() {
   if (!mapa || !atual) return;
-  Object.assign(nav, { precisao: 10, ligado: true, pronta: false, calculando: false, fora: 0, recalculo: 0 });
+  ligarBussola();
+  Object.assign(nav, { rapido: false, precisao: 10, ligado: true, pronta: false, calculando: false, fora: 0, recalculo: 0 });
   document.body.classList.add('navegando');
   $n('#navTrocar').hidden = plano;
   $n('#navegar').hidden = true; $n('#navPainel').hidden = false;
@@ -137,6 +152,7 @@ async function ligar() {
   nav.relogio = navigator.geolocation.watchPosition(g => {
     const p = { lat: g.coords.latitude, lng: g.coords.longitude };
     nav.precisao = g.coords.accuracy;
+    nav.rapido = g.coords.speed > 2.5; // acima de 9 km/h
     // a primeira leitura costuma ser grosseira: espera o GPS firmar por até 8 s
     clearTimeout(nav.firmar);
     if (!nav.pronta && !nav.calculando && nav.precisao > 50 && Date.now() - inicio < 8000) {
