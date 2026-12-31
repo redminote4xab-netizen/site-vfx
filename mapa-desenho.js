@@ -5,8 +5,8 @@ const CARROS = {
   fox: { arquivo: 'modelos/VW FOX.glb', frente: 180, cor: '#d9363e' },
 };
 const svg = s => 'data:image/svg+xml,' + encodeURIComponent(s);
-// bonequinho com volume (luz e sombra)
-const BONECO = svg('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="64" viewBox="0 0 48 64"><defs><radialGradient id="c" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe2c4"/><stop offset="1" stop-color="#b9774a"/></radialGradient><linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#6fb1ff"/><stop offset=".5" stop-color="#1a73e8"/><stop offset="1" stop-color="#0b3f86"/></linearGradient></defs><ellipse cx="24" cy="59" rx="15" ry="5" fill="#0006"/><path d="M15 42h8v16a4 3 0 0 1-8 0zm10 0h8v16a4 3 0 0 1-8 0z" fill="#27344d"/><path d="M11 29q0-8 13-8t13 8v14q-13 6-26 0z" fill="url(#r)" stroke="#fff" stroke-width="1.5"/><circle cx="24" cy="13" r="11" fill="url(#c)" stroke="#fff" stroke-width="1.5"/></svg>');
+// foto do boneco, mostrada enquanto o 3D carrega
+const BONECO = 'img/boneco.png';
 // carro visto de cima, para o mapa 2D
 const carro2d = graus => svg(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><g transform="rotate(${Math.round(graus)} 30 30)"><rect x="17" y="6" width="26" height="48" rx="9" fill="${CARROS[carro].cor}" stroke="#111" stroke-width="2"/><path d="M20 21q10-5 20 0l-2 7H22z" fill="#1c2b3a"/>${CARROS[carro].cacamba ? '<rect x="20" y="36" width="20" height="15" fill="#555"/>' : '<path d="M22 43h16l2 6H20z" fill="#1c2b3a"/>'}<path d="M20 9h6m8 0h6" stroke="#ffd23f" stroke-width="3"/></g></svg>`);
 const rumo = (a, b) => Math.atan2((b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180), b.lat - a.lat) * 180 / Math.PI;
@@ -41,7 +41,7 @@ function desenhar() {
   if (vivo) { Boneco.olhar(bussola.graus); Boneco.mostrar(mapa, alvo.p); } else Boneco.esconder();
   if (alvo) {
     boneco.setMap(vivo ? null : mapa); boneco.setPosition(alvo.p);
-    boneco.setIcon(dirigindo ? { url: carro2d(alvo.graus), anchor: new google.maps.Point(30, 30) } : { url: BONECO, anchor: new google.maps.Point(24, 58) });
+    boneco.setIcon(dirigindo ? { url: carro2d(alvo.graus), anchor: new google.maps.Point(30, 30) } : { url: BONECO, scaledSize: new google.maps.Size(80, 110), anchor: new google.maps.Point(40, 94) });
     circulo.setMap(mapa); circulo.setCenter(eu); circulo.setRadius(precisao);
     if (seguir) mapa.panTo(alvo.p);
   }
@@ -69,7 +69,7 @@ async function desenhar3d(alvo, dirigindo) {
   const tirar = nome => { pecas3[nome]?.remove(); delete pecas3[nome]; };
   if (alvo && !dirigindo) {
     peca('boneco', () => {
-      const m = new Marker3DElement(), t = document.createElement('template'), img = new Image(Boneco.pronto ? 80 : 48, Boneco.pronto ? 110 : 64);
+      const m = new Marker3DElement(), t = document.createElement('template'), img = new Image(80, 110);
       img.src = Boneco.pronto ? Boneco.foto() : BONECO; t.content.append(img); m.append(t); return m;
     }).position = alvo.p;
     tirar('carro');

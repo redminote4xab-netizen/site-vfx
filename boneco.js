@@ -2,7 +2,7 @@
 const Boneco = (() => {
   const L = 80, A = 110, CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
   const b = { pronto: false };
-  let render, cena, camera, giro, corpo, ossos = {}, overlay, mapaAtual, de, para, inicio = 0;
+  let render, cena, camera, giro, corpo, ossos = {}, overlay, mapaAtual, de, para, inicio = 0, giroOsso, angulo;
   let andaAte = 0, anterior = null, rumoPasso = null, parado = 180, fase = 0, forca = 0, yaw = 0, antes = 0, pes = 100;
   const caixa = document.createElement('div');
   caixa.style.cssText = `position:absolute;width:${L}px;height:${A}px;pointer-events:none`;
@@ -48,7 +48,11 @@ const Boneco = (() => {
   b.andando = () => performance.now() < andaAte;
   b.viraCamera = 0;
 
-  function osso(nome, x = 0, y = 0, z = 0) { ossos[nome]?.rotation.set(x, y, z); }
+  // gira o osso a partir da pose original, nos eixos do boneco (x = lado, y = altura, z = frente)
+  function osso(nome, x = 0, y = 0, z = 0) {
+    const o = ossos['mixamorig' + nome];
+    if (o) o.quaternion.copy(o.userData.pai).invert().multiply(giroOsso.setFromEuler(angulo.set(x, y, z))).multiply(o.userData.pai).multiply(o.userData.pose);
+  }
   function quadro(agora) {
     requestAnimationFrame(quadro);
     const dt = Math.min(0.05, (agora - antes) / 1000 || 0); antes = agora;
@@ -56,14 +60,15 @@ const Boneco = (() => {
     fase += dt * 7.5 * (forca > 0.02 ? 1 : 0);
     const s = Math.sin(fase), c = Math.cos(fase), respira = Math.sin(agora / 600);
     // pernas (e joelhos) alternadas; braços no sentido contrário
-    osso('ThighL', -0.6 * s * forca); osso('ThighR', 0.6 * s * forca);
-    osso('ShinL', -Math.max(0, -c) * 0.9 * forca); osso('ShinR', -Math.max(0, c) * 0.9 * forca);
-    osso('UpperArmL', 0.55 * s * forca, -1.38 - respira * 0.02);
-    osso('UpperArmR', -0.55 * s * forca, 1.38 + respira * 0.02);
-    osso('ForearmL', 0, 0, -0.15 - 0.3 * forca); osso('ForearmR', 0, 0, 0.15 + 0.3 * forca);
-    osso('Chest', respira * 0.015 - 0.08 * forca, 0, s * 0.08 * forca);
-    osso('Head', 0, 0, -s * 0.05 * forca);
-    corpo.position.y = Math.abs(c) * 0.05 * forca;
+    osso('LeftUpLeg', 0.5 * s * forca); osso('RightUpLeg', -0.5 * s * forca);
+    osso('LeftLeg', Math.max(0, -c) * 0.9 * forca); osso('RightLeg', Math.max(0, c) * 0.9 * forca);
+    // o modelo vem de braços abertos: z abaixa os braços, x balança
+    osso('LeftArm', -0.5 * s * forca, 0, -1.3 - respira * 0.02);
+    osso('RightArm', 0.5 * s * forca, 0, 1.3 + respira * 0.02);
+    osso('LeftForeArm', 0, -0.2 - 0.3 * forca); osso('RightForeArm', 0, 0.2 + 0.3 * forca);
+    osso('Spine1', respira * 0.015 + 0.06 * forca, s * 0.08 * forca);
+    osso('Head', 0, -s * 0.05 * forca);
+    corpo.position.y = Math.abs(c) * 0.04 * forca;
 
     const graus = (b.andando() && rumoPasso !== null ? rumoPasso : parado) - b.viraCamera;
     const alvo = Math.PI - graus * Math.PI / 180;
@@ -75,9 +80,17 @@ const Boneco = (() => {
   b.carregar = async () => {
     const THREE = await import(CDN + '+esm');
     const { GLTFLoader } = await import(CDN + 'examples/jsm/loaders/GLTFLoader.js/+esm');
-    const { scene } = await new GLTFLoader().loadAsync('modelos/boneco.glb');
-    scene.rotation.set(-Math.PI / 2, 0, Math.PI); // exportado com Z para cima e frente em +Y
-    scene.traverse(o => { if (o.isBone) ossos[o.name] = o; if (o.isMesh) o.frustumCulled = false; });
+    const { scene } = await new GLTFLoader().loadAsync('modelos/boneco.glb?v=3');
+    scene.updateMatrixWorld(true);
+    scene.traverse(o => {
+      if (o.isMesh) o.frustumCulled = false;
+      if (!o.isBone) return;
+      ossos[o.name] = o;
+      o.userData = { pose: o.quaternion.clone(), pai: o.parent.getWorldQuaternion(new THREE.Quaternion()) };
+    });
+    giroOsso = new THREE.Quaternion(); angulo = new THREE.Euler();
+    const caixa3d = new THREE.Box3().setFromObject(scene, true);
+    scene.scale.multiplyScalar(1.85 / (caixa3d.max.y - caixa3d.min.y)); // mesma altura para qualquer modelo
     render = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     render.setPixelRatio(Math.min(devicePixelRatio, 2));
     render.setSize(L, A);
