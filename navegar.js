@@ -29,7 +29,14 @@ function pontoEm(m) {
 }
 const rumo = (a, b) => Math.atan2((b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180), b.lat - a.lat) * 180 / Math.PI;
 
-const FRENTE = 180; // se o carro aparecer andando de ré, troque para 0
+// carros da pasta modelos. "frente" corrige o lado do modelo: se andar de ré, troque 0 por 180 (ou o contrário)
+const CARROS = {
+  hilux: { arquivo: 'modelos/TOYOTA HILUX.glb', frente: 0 },
+  fox: { arquivo: 'modelos/VW FOX.glb', frente: 180 },
+};
+let carro = 'hilux';
+try { const salvo = localStorage.getItem('carro'); if (CARROS[salvo]) carro = salvo; } catch {}
+const virar = graus => ({ heading: (graus + CARROS[carro].frente + 720) % 360, tilt: 270, roll: 0 });
 
 // desliza o carro da posição atual até a nova, virando pelo lado mais curto
 function andarCarro(p, graus) {
@@ -40,7 +47,7 @@ function andarCarro(p, graus) {
     const t = Math.max(0, Math.min(1, (agora - inicio) / 1000));
     nav.carro = { lat: de.lat + (p.lat - de.lat) * t, lng: de.lng + (p.lng - de.lng) * t, graus: de.graus + giro * t };
     nav.seta.position = { lat: nav.carro.lat, lng: nav.carro.lng, altitude: 0 };
-    nav.seta.orientation = { heading: (nav.carro.graus + FRENTE + 720) % 360, tilt: 270, roll: 0 };
+    nav.seta.orientation = virar(nav.carro.graus);
     if (t < 1) nav.quadro = requestAnimationFrame(passo);
   };
   nav.quadro = requestAnimationFrame(passo);
@@ -59,7 +66,7 @@ async function moverSeta(p, graus) {
   const { Model3DElement } = await google.maps.importLibrary('maps3d');
   if (!nav.ligado) return;
   if (!nav.seta) {
-    nav.seta = new Model3DElement({ src: 'modelos/carro.glb', altitudeMode: 'CLAMP_TO_GROUND', scale: 2.5, position: { ...p, altitude: 0 }, orientation: { heading: (graus + FRENTE) % 360, tilt: 270, roll: 0 } });
+    nav.seta = new Model3DElement({ src: encodeURI(CARROS[carro].arquivo), altitudeMode: 'CLAMP_TO_GROUND', scale: 2.5, position: { ...p, altitude: 0 }, orientation: virar(graus) });
     mapa.append(nav.seta);
     nav.carro = { ...p, graus };
   }
@@ -100,7 +107,7 @@ function posicao(p) {
 // a navegação sempre traça a própria rota, de onde o cliente está até o lote
 async function primeiraRota(p) {
   if (nav.calculando || Date.now() - nav.recalculo < 8000) return;
-  Object.assign(nav, { calculando: true, recalculo: Date.now() });
+  Object.assign(nav, { calculando: true, recalculo: Date.now(), ultima: p });
   Object.assign(rota, { origem: p, pontos: [], caminho: [], modo: null });
   aviso('Traçando a rota até o lote…');
   await tracarRota();
@@ -114,6 +121,7 @@ async function ligar() {
   if (!mapa || !atual) return;
   Object.assign(nav, { precisao: 10, ligado: true, pronta: false, calculando: false, fora: 0, recalculo: 0 });
   document.body.classList.add('navegando');
+  $n('#navTrocar').hidden = plano;
   $n('#navegar').hidden = true; $n('#navPainel').hidden = false;
   aviso('Procurando sua localização…');
   navigator.wakeLock?.request('screen').then(t => nav.tela = t).catch(() => {});
@@ -151,5 +159,21 @@ function desligar() {
   document.body.classList.remove('navegando');
   $n('#navPainel').hidden = true; $n('#navegar').hidden = !atual;
 }
-$n('#navegar').onclick = ligar;
+// a vista de cima usa uma seta, então só o 3D pergunta qual carro
+function abrirGaragem() {
+  for (const b of document.querySelectorAll('[data-carro]')) b.setAttribute('aria-pressed', b.dataset.carro === carro);
+  $n('#garagem').showModal();
+  $n(`[data-carro="${carro}"]`).focus();
+}
+function escolherCarro(nome) {
+  carro = nome;
+  try { localStorage.setItem('carro', nome); } catch {}
+  $n('#garagem').close();
+  if (!nav.ligado) return ligar();
+  if (nav.seta) { nav.seta.src = encodeURI(CARROS[carro].arquivo); nav.seta.orientation = virar(nav.carro.graus); }
+}
+for (const b of document.querySelectorAll('[data-carro]')) b.onclick = () => escolherCarro(b.dataset.carro);
+$n('#garagemFechar').onclick = () => $n('#garagem').close();
+$n('#navTrocar').onclick = abrirGaragem;
+$n('#navegar').onclick = () => { if (!mapa || !atual) return; if (plano) ligar(); else abrirGaragem(); };
 $n('#navSair').onclick = desligar;

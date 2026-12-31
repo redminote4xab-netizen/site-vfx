@@ -22,18 +22,37 @@ h2{font-size:2rem;margin:20px 0 8px}
 #rotaTexto ol{margin:8px 0 8px 1.2rem}
 #rotaTexto li{margin-bottom:4px}
 #rotaTexto strong{font-size:1.3rem}
-#navegar{position:fixed;z-index:30;top:76px;right:76px;width:auto;margin:0;padding:.8rem 1.2rem;background:#1a73e8;border:2px solid #fff;color:#fff;font-weight:600;box-shadow:0 2px 10px #0009}
-#navPainel{position:fixed;z-index:30;left:12px;right:12px;bottom:40px;max-width:520px;margin:auto;padding:14px;background:#03130b;border:1px solid #2cf58a}
-#navPasso{font-size:1.4rem;font-weight:600}
+aside{grid-area:2/1}
+#mapa{grid-area:2/2}
+/* botão no canto de baixo do mapa, acima do logotipo do Google */
+#navegar{grid-area:2/2;place-self:end start;z-index:30;display:flex;align-items:center;gap:10px;width:auto;margin:0 0 36px 16px;padding:.75rem 1.2rem;background:#2cf58a;border:0;color:#000;font-weight:600;white-space:nowrap;box-shadow:0 4px 18px #000b}
+#navegar svg{width:18px;height:18px;fill:currentColor}
+#navegar:hover{background:#f2fff7}
+button:focus-visible{outline:3px solid #f2fff7;outline-offset:2px}
+/* painel da navegação no alto, para não cobrir o carro */
+#navPainel{position:fixed;z-index:30;top:max(10px,env(safe-area-inset-top));left:10px;width:min(340px,100% - 20px);padding:10px 12px;background:#03130be6;border:1px solid #2cf58a;line-height:1.35}
+#navPasso{font-size:1.1rem;font-weight:600}
+#navResta{font-size:.9rem;color:#9bbfac}
+#navPainel div{display:flex;gap:8px}
+#navPainel button{margin-top:8px;padding:.3rem .5rem;font-size:.9rem}
+/* escolha do carro */
+#garagem{margin:auto;width:min(560px,100% - 24px);max-height:calc(100% - 24px);overflow:auto;padding:20px;background:#03130b;color:#f2fff7;border:1px solid #2cf58a}
+#garagem::backdrop{background:#000b}
+#garagem h2{margin:0 0 12px}
+.carros{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.carros button{margin:0;padding:8px;background:#000;border-color:#164d30;font-weight:600}
+.carros button:hover,.carros button:focus-visible,.carros button[aria-pressed=true]{border-color:#2cf58a;background:#0a2a1a}
+.carros img{display:block;width:100%;height:auto;aspect-ratio:16/10;margin-bottom:6px}
+#garagem small{display:block;margin-top:12px;color:#9bbfac;font-size:.75rem}
 [hidden]{display:none!important}
-body.navegando{grid-template:auto 1fr/1fr}
-body.navegando aside{display:none}
-body.navegando #mapa{grid-row:2}
+body.navegando{grid-template:1fr/1fr}
+body.navegando header,body.navegando aside{display:none}
+body.navegando #mapa{grid-area:1/1}
 dt{color:#9bbfac;margin-top:10px}
 dd{font-size:1.15rem}
 ul{margin-left:1.1rem}
 .st{display:inline-block;padding:.15rem .7rem;font-weight:600;color:#000}
-@media(max-width:720px){body{grid-template:auto 55% 1fr/1fr}#mapa{grid-row:2}}
+@media(max-width:720px){body{grid-template:auto 55% 1fr/1fr}#mapa,#navegar{grid-area:2/1}aside{grid-area:3/1}body.navegando{grid-template:1fr/1fr}body.navegando #mapa{grid-area:1/1}#navPainel{width:calc(100% - 20px)}.carros{gap:8px}#garagem{padding:14px}}
 </style>
 </head>
 <body>
@@ -56,14 +75,23 @@ ul{margin-left:1.1rem}
   </section>
 </aside>
 <main id="mapa"></main>
-<button id="navegar" hidden>Navegar até o lote</button>
-<div id="navPainel" hidden><p id="navPasso" aria-live="polite"></p><p id="navResta"></p><small>Carro 3D: “Car Concept”, Khronos glTF Sample Assets, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (reduzido).</small><button id="navSair">Sair da navegação</button></div>
+<button id="navegar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 21l8-4 8 4z"/></svg>Navegar até o lote</button>
+<div id="navPainel" hidden><p id="navPasso" aria-live="polite"></p><p id="navResta"></p><div><button id="navTrocar">Trocar carro</button><button id="navSair">Sair da navegação</button></div></div>
+<dialog id="garagem" aria-labelledby="t-garagem">
+  <h2 id="t-garagem">Escolha seu carro</h2>
+  <div class="carros">
+    <button data-carro="hilux"><img src="img/carro-hilux.png" alt="" width="480" height="300">Toyota Hilux</button>
+    <button data-carro="fox"><img src="img/carro-fox.png" alt="" width="480" height="300">VW Fox</button>
+  </div>
+  <button id="garagemFechar">Cancelar</button>
+  <small>Modelos 3D: <a href="https://sketchfab.com/3d-models/2005-toyota-hilux-9fa85fabdd834a30a6fa511094b630df" target="_blank" rel="noopener">2005 Toyota Hilux</a>, de ActsOfDoge; <a href="https://sketchfab.com/3d-models/2004-volkswagen-fox-2673fe0f4af14326abbdb5b8d704b4e7" target="_blank" rel="noopener">2004 Volkswagen Fox</a>, de tonielpro520 (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</small>
+</dialog>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="config.js?v=lotes3"></script>
 <script src="rota.js?v=7"></script>
-<script src="navegar.js?v=4"></script>
+<script src="navegar.js?v=5"></script>
 <script src="lotes.js?v=9"></script>
 </body>
 </html>
